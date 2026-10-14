@@ -1,4 +1,3 @@
-"""
 #Program 31
 import pymysql.cursors
 
