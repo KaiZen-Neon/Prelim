@@ -5,14 +5,30 @@ import java.util.Scanner;
 public class LibrarySheshtem {
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
-        System.out.println("=== Welcome Leonard Villanueva! ===\n");
+        String name = "";
+
+        // 1. Loop for User Name (Only letters and spaces allowed)
+        while (true) {
+            try {
+                System.out.print("Please enter your name: ");
+                name = scan.nextLine().trim();
+                if (name.isEmpty()) throw new IllegalArgumentException("Name cannot be left empty.");
+                if (!name.matches("[a-zA-Z\\s]+")) throw new IllegalArgumentException("Name must only contain letters and spaces (no numbers or symbols).");
+                break;
+            } catch (Exception e) {
+                System.out.println("[Error] " + e.getMessage() + "\n");
+            }
+        }
 
         boolean keepRunning = true;
         while (keepRunning) {
+            System.out.println("\n=== Welcome " + name + "! ===\n");
+            
             int total = 0;
             int read = 0;
             LocalDate issue = null;
             LocalDate due = null;
+            String rawIssueInput = ""; // To store what the user typed for the issue date prompt example
 
             while (true) {
                 try {
@@ -43,7 +59,8 @@ public class LibrarySheshtem {
             while (true) {
                 try {
                     System.out.print("Enter Issue Date (e.g., 10, 08, 26 or 10/08/26): ");
-                    issue = parseFlexibleDate(scan.nextLine());
+                    rawIssueInput = scan.nextLine().trim();
+                    issue = parseFlexibleDate(rawIssueInput);
                     break;
                 } catch (Exception e) {
                     System.out.println("[Error] " + e.getMessage() + "\n");
@@ -52,28 +69,39 @@ public class LibrarySheshtem {
 
             while (true) {
                 try {
-                    System.out.print("Enter Due Date (e.g., 10, 15, 26 or 10-15-26): ");
+                    // Dynamically displays your raw input from the issue date right into the due date prompt
+                    System.out.print("Enter Due Date (e.g., must be after " + rawIssueInput + "): ");
                     due = parseFlexibleDate(scan.nextLine());
-                    if (due.isBefore(issue)) throw new IllegalArgumentException("Due date cannot be before the issue date.");
+                    if (due.isBefore(issue)) throw new IllegalArgumentException("Due date cannot be before the issue date (" + rawIssueInput + ").");
                     break;
                 } catch (Exception e) {
                     System.out.println("[Error] " + e.getMessage() + "\n");
                 }
             }
 
-            long days = Math.max(0, ChronoUnit.DAYS.between(issue, due));
-            long perDay = (days > 0) ? (long) Math.ceil((double) (total - read) / days) : (total - read);
+            long daysRemaining = Math.max(0, ChronoUnit.DAYS.between(issue, due));
+            long perDay = (daysRemaining > 0) ? (long) Math.ceil((double) (total - read) / daysRemaining) : (total - read);
+
+            LocalDate today = LocalDate.now();
+            long daysPassed = ChronoUnit.DAYS.between(issue, today);
+            long pagesPerDaySoFar = 0;
+            if (daysPassed > 0) {
+                pagesPerDaySoFar = (long) Math.ceil((double) read / daysPassed);
+            } else if (read > 0) {
+                pagesPerDaySoFar = read; 
+            }
 
             System.out.println("\n--- RESULTS ---");
             System.out.printf("You have read %.0f%% of the book.%n", ((double) read / total) * 100);
-            System.out.printf("You have %d days remaining to return the book.%n", days);
-            System.out.printf("You should read %d pages per day.%n", perDay);
+            System.out.printf("You have been reading %d pages per day so far.%n", Math.max(0, pagesPerDaySoFar));
+            System.out.printf("You have %d days remaining to return the book.%n", daysRemaining);
+            System.out.printf("You should read %d pages per day to finish on time.%n", perDay);
 
             System.out.print("\nDo you want to calculate another book? (y/n): ");
             String choice = scan.nextLine().trim().toLowerCase();
             if (!choice.equals("y") && !choice.equals("yes")) {
                 keepRunning = false;
-                System.out.println("\nThank you for using the Library System! Goodbye.");
+                System.out.println("\nThank you for using the Library System, " + name + "! Goodbye.");
             } else {
                 System.out.println("\n--------------------------------------------------\n");
             }
