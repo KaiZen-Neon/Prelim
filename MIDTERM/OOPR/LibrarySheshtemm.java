@@ -2,7 +2,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Scanner;
 
-public class LibrarySheshtemm {
+public class Main {
     public static void main(String[] args) {
         Scanner scan = new Scanner(System.in);
         String name = "";
@@ -26,8 +26,9 @@ public class LibrarySheshtemm {
             int total = 0;
             int read = 0;
             LocalDate issue = null;
+            LocalDate today = LocalDate.now();
             LocalDate due = null;
-            String rawIssueInput = ""; 
+            String rawIssueInput = "";
 
             while (true) {
                 try {
@@ -57,7 +58,7 @@ public class LibrarySheshtemm {
 
             while (true) {
                 try {
-                    System.out.print("Enter Issue Date (e.g., 10, 08, 26 or 10/08/26): ");
+                    System.out.print("Enter Issue Date (e.g., 10/08/26): ");
                     rawIssueInput = scan.nextLine().trim();
                     issue = parseFlexibleDate(rawIssueInput);
                     break;
@@ -77,15 +78,22 @@ public class LibrarySheshtemm {
                 }
             }
 
-         
-            long daysRemaining = Math.max(0, ChronoUnit.DAYS.between(issue, due));
-            long perDay = (daysRemaining > 0) ? (long) Math.ceil((double) (total - read) / daysRemaining) : (total - read);
-
-           
             System.out.println("\n--- RESULTS ---");
+            System.out.printf("Today's Date: %s%n", today);
+            System.out.printf("Issue Date: %s%n", issue);
+            System.out.printf("Due Date: %s%n", due);
             System.out.printf("You have read %.0f%% of the book.%n", ((double) read / total) * 100);
-            System.out.printf("You have %d days remaining to return the book.%n", daysRemaining);
-            System.out.printf("You should read %d pages per day.%n", perDay);
+
+            if (due.isBefore(today)) {
+                long daysOverdue = ChronoUnit.DAYS.between(due, today);
+                System.out.printf("STATUS: OVERDUE! This book is overdue by %d day(s).%n", daysOverdue);
+                System.out.println("You should read as much as possible to return it immediately.");
+            } else {
+                long daysRemaining = ChronoUnit.DAYS.between(today, due);
+                long perDay = (daysRemaining > 0) ? (long) Math.ceil((double) (total - read) / daysRemaining) : (total - read);
+                System.out.printf("You have %d days remaining to return the book.%n", daysRemaining);
+                System.out.printf("You should read %d pages per day.%n", perDay);
+            }
 
             System.out.print("\nDo you want to calculate another book? (y/n): ");
             String choice = scan.nextLine().trim().toLowerCase();
@@ -103,14 +111,11 @@ public class LibrarySheshtemm {
         if (parts.length != 3 || parts[0].isEmpty()) {
             throw new IllegalArgumentException("Date format must include 3 groups of numbers (Month, Day, Year).");
         }
-        
         try {
             int month = Integer.parseInt(parts[0]);
             int day = Integer.parseInt(parts[1]);
             int year = Integer.parseInt(parts[2]);
-
             if (year < 100) year += 2000;
-
             return LocalDate.of(year, month, day);
         } catch (Exception e) {
             throw new IllegalArgumentException("Please enter a valid structural calendar date sequence.");
