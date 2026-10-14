@@ -1,13 +1,24 @@
 print("------------------->Welcome to My Small Program<-------------------\n\n")
 
 while True:
+    while True:
+        my_fn = input("Enter your First Name: ").strip()
+        if my_fn.isalpha():
+            break
+        print("Invalid input! First name must contain letters only (no numbers or symbols).")
+
+    while True:
+        my_ln = input("Enter your Last Name: ").strip()
+        if my_ln.isalpha():
+            break
+        print("Invalid input! Last name must contain letters only (no numbers or symbols).")
+
     print("Select program you want to run\n")
     print("1. Run Program 1: Bytes and Bytearray")
     print("2. Run Program 2: Name immutable")
 
     choice = input("\nChoice what program you want to run: ")
 
-    # Program 1
     if choice == "1":
         print("Program 1: \n")
         msg = "Hello Python"
@@ -23,11 +34,8 @@ while True:
         ba[0] = 104
         print(f"8. Modified message: {ba.decode()}")
         
-    # Program 2
     elif choice == "2":
         print("\nProgram 2: ")
-        my_fn = input("Enter your First Name: ")
-        my_ln = input("Enter your Last Name: ")
         print(f"\nFirst name: {my_fn}\nLast name: {my_ln}")
         
         full_name = f"{my_fn} {my_ln}"
@@ -36,7 +44,7 @@ while True:
         print(f"Last character: {full_name[-1]}")
         
         try:
-            my_fn[0] = "D"
+            full_name[0] = "D"
         except TypeError:
             print("Strings are immutable; individual characters\ncannot be changed directly.")
             
@@ -44,13 +52,28 @@ while True:
         for char in full_name:
             print(char)
             
-        print(f"Sliced first name: {my_fn[:5]}\nSliced last name: {full_name[len(my_fn)+1:]}")
+        print(f"Sliced first name: {my_fn}\nSliced last name: {my_ln}")
         
-        search = input("Enter one character to search: ")
-        if search in full_name:
-            print(f"Character found at index: {full_name.find(search)}")
+        while True:
+            search = input("Enter one character to search: ")
+            if len(search) == 1 and search.isalpha():
+                break
+            print("Invalid input! Please enter a single letter character only.")
+
+        found_details = []
+        for i, char in enumerate(full_name):
+            if char.lower() == search.lower():
+                case_type = "uppercase" if char.isupper() else "lowercase"
+                found_details.append(f"{case_type} letter at index {i}")
+        
+        if found_details:
+            if len(found_details) == 1:
+                print(f"Character found: {found_details[0]}")
+            else:
+                print(f"Character found: {', '.join(found_details[:-1])} and {found_details[-1]}")
         else:
-            print("Character not found in the full name.")
+            print("Character not found")
+        print(f'The blank line between a and S is the space in "{my_fn} {my_ln}".')
             
     else: 
         print("\nInvalid input! Please select a correct program number (1 or 2).")
@@ -60,7 +83,7 @@ while True:
         run_again = input("\nDo you want to continue (Y/N)? ").strip().upper()
         
         if run_again == "Y":
-            break 
+            break
         elif run_again == "N":
             print("\nProgram Terminated! Thanks for using my program :)")
             exit()
